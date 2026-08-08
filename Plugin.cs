@@ -7,17 +7,16 @@ using EFT.Communications;
 
 namespace NotificationFilter
 {
-    [BepInPlugin("com.maschine.NotificationFilter", "maschine-NotificationFilter", "1.0.0")]
+    [BepInPlugin("com.maschine.NotificationFilter", "maschine-NotificationFilter", "2.0.0")]
     public class Plugin : BaseUnityPlugin
     {
         public static ManualLogSource LogSource;
 
-        public static ConfigEntry<bool> SilenceNotificationSounds;
+        public static ConfigEntry<float> NotificationVolume;
         public static ConfigEntry<bool> HideXpNotifications;
         public static ConfigEntry<bool> HideSkillNotifications;
         public static ConfigEntry<bool> HideSkillProgressNotifications;
         public static ConfigEntry<ENotificationDurationType> NotificationDuration;
-
         public static bool IsInRaid()
         {
             if (!Singleton<AbstractGame>.Instantiated)
@@ -31,11 +30,14 @@ namespace NotificationFilter
         {
             LogSource = Logger;
 
-            SilenceNotificationSounds = Config.Bind(
+            NotificationVolume = Config.Bind(
                 "Notifications",
-                "Silence Notification Sounds",
-                true,
-                "Silences all notification popup sounds during raids (task complete/fail, subtask complete, skill level-up, etc.)."
+                "Notification Volume",
+                0f,
+                new ConfigDescription(
+                    "Sets the volume of notification popup sounds during raids (task complete/fail, subtask complete, skill level-up, etc.). 0 = fully muted, 1 = normal volume.",
+                    new AcceptableValueRange<float>(0f, 1f)
+                )
             );
 
             HideXpNotifications = Config.Bind(

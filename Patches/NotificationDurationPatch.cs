@@ -14,10 +14,9 @@ namespace NotificationFilter
         }
 
         [PatchPrefix]
-        static void Prefix(NotificationAbstractClass notification)
+        static void Prefix(Notification notification)
         {
             var desired = Plugin.NotificationDuration.Value;
-
             if (notification.Duration == ENotificationDurationType.Infinite)
                 return;
 

@@ -1,3 +1,4 @@
+using EFT;
 using HarmonyLib;
 using SPT.Reflection.Patching;
 using System.Reflection;
@@ -10,7 +11,7 @@ namespace NotificationFilter
 
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(AbstractSkillClass), nameof(AbstractSkillClass.SetCurrent));
+            return AccessTools.Method(typeof(BaseSkill), nameof(BaseSkill.SetCurrent));
         }
 
         [PatchPrefix]

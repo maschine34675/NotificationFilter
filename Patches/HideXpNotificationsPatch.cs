@@ -1,3 +1,4 @@
+using EFT.Communications;
 using HarmonyLib;
 using SPT.Reflection.Patching;
 using System.Reflection;
@@ -8,22 +9,22 @@ namespace NotificationFilter
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(NotificationManagerClass), nameof(NotificationManagerClass.DisplayNotification));
+            return AccessTools.Method(typeof(NotificationManager), nameof(NotificationManager.DisplayNotification));
         }
 
         [PatchPrefix]
-        static bool Prefix(NotificationAbstractClass notification)
+        static bool Prefix(Notification notification)
         {
             bool inRaid = Plugin.IsInRaid();
 
-            if (Plugin.HideXpNotifications.Value && inRaid && notification is StatNotificationClass)
+            if (Plugin.HideXpNotifications.Value && inRaid && notification is StatisticNotification)
                 return false;
 
-            if (Plugin.HideSkillNotifications.Value && inRaid && notification is GClass2549)
+            if (Plugin.HideSkillNotifications.Value && inRaid && notification is SkillLevelUpNotification)
                 return false;
 
             if (Plugin.HideSkillProgressNotifications.Value && inRaid
-                && HideSkillProgressNotificationsPatch.Suppressing && notification is GClass2551)
+                && HideSkillProgressNotificationsPatch.Suppressing && notification is CustomNotification)
                 return false;
 
             return true;
