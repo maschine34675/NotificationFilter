@@ -4,7 +4,11 @@ using EFT.Communications;
 using EFT.Quests;
 using EFT.UI;
 using HarmonyLib;
+#if SPT50
+using SPTushonka.Reflection.Patching;
+#else
 using SPT.Reflection.Patching;
+#endif
 using System.Reflection;
 using UnityEngine;
 
@@ -12,8 +16,24 @@ namespace NotificationFilter
 {
     internal class SilenceRaidNotificationsPatch : ModulePatch
     {
-        private static readonly FieldInfo NotificationAudioSourceField =
+        private static AudioSource _scaledSource;
+
+#if SPT50
+        private static AudioSource SharedSource
+        {
+            get => Singleton<GUISounds>.Instance._uiAudioSource;
+            set => Singleton<GUISounds>.Instance._uiAudioSource = value;
+        }
+#else
+        private static readonly FieldInfo SharedSourceField =
             AccessTools.Field(typeof(GUISounds), "audioSource_0");
+
+        private static AudioSource SharedSource
+        {
+            get => (AudioSource)SharedSourceField.GetValue(Singleton<GUISounds>.Instance);
+            set => SharedSourceField.SetValue(Singleton<GUISounds>.Instance, value);
+        }
+#endif
 
         protected override MethodBase GetTargetMethod()
         {
@@ -21,9 +41,9 @@ namespace NotificationFilter
         }
 
         [PatchPrefix]
-        static bool Prefix(out float __state)
+        static bool Prefix(out AudioSource __state)
         {
-            __state = -1f;
+            __state = null;
 
             if (!Plugin.IsInRaid())
                 return true;
@@ -38,24 +58,27 @@ namespace NotificationFilter
             if (!Singleton<GUISounds>.Instantiated)
                 return true;
 
-            var audioSource = (AudioSource)NotificationAudioSourceField.GetValue(Singleton<GUISounds>.Instance);
-            if (audioSource == null)
+            var shared = SharedSource;
+            if (shared == null)
                 return true;
+            if (_scaledSource == null)
+            {
+                _scaledSource = shared.gameObject.AddComponent<AudioSource>();
+                _scaledSource.playOnAwake = false;
+            }
 
-            __state = audioSource.volume;
-            audioSource.volume = desired;
+            _scaledSource.outputAudioMixerGroup = shared.outputAudioMixerGroup;
+            _scaledSource.volume = shared.volume * desired;
+
+            __state = shared;
+            SharedSource = _scaledSource;
             return true;
         }
-
-        [PatchPostfix]
-        static void Postfix(float __state)
+        [PatchFinalizer]
+        static void Finalizer(AudioSource __state)
         {
-            if (__state < 0f || !Singleton<GUISounds>.Instantiated)
-                return;
-
-            var audioSource = (AudioSource)NotificationAudioSourceField.GetValue(Singleton<GUISounds>.Instance);
-            if (audioSource != null)
-                audioSource.volume = __state;
+            if (__state != null && Singleton<GUISounds>.Instantiated)
+                SharedSource = __state;
         }
     }
     internal class SilenceRaidSubtaskSoundPatch : ModulePatch

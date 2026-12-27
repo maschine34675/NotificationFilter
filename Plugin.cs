@@ -4,11 +4,22 @@ using BepInEx.Logging;
 using Comfort.Common;
 using EFT;
 using EFT.Communications;
+#if SPT50
+using BepInEx.Unity.IL2CPP;
+using DurationSetting = NotificationFilter.NotificationDurationSetting;
+#else
+using DurationSetting = EFT.Communications.ENotificationDurationType;
+#endif
 
 namespace NotificationFilter
 {
-    [BepInPlugin("com.maschine.NotificationFilter", "maschine-NotificationFilter", "2.0.0")]
+    [BepInPlugin("com.maschine.NotificationFilter", "maschine-NotificationFilter", "3.0.0")]
+#if SPT50
+    [BepInDependency("com.sptushonka.core", ">=5.0.0")]
+    public class Plugin : BasePlugin
+#else
     public class Plugin : BaseUnityPlugin
+#endif
     {
         public static ManualLogSource LogSource;
 
@@ -16,7 +27,7 @@ namespace NotificationFilter
         public static ConfigEntry<bool> HideXpNotifications;
         public static ConfigEntry<bool> HideSkillNotifications;
         public static ConfigEntry<bool> HideSkillProgressNotifications;
-        public static ConfigEntry<ENotificationDurationType> NotificationDuration;
+        public static ConfigEntry<DurationSetting> NotificationDuration;
         public static bool IsInRaid()
         {
             if (!Singleton<AbstractGame>.Instantiated)
@@ -26,9 +37,15 @@ namespace NotificationFilter
             return type == EGameType.Offline || type == EGameType.Online;
         }
 
+#if SPT50
+        public override void Load()
+        {
+            LogSource = Log;
+#else
         private void Awake()
         {
             LogSource = Logger;
+#endif
 
             NotificationVolume = Config.Bind(
                 "Notifications",
@@ -64,7 +81,7 @@ namespace NotificationFilter
             NotificationDuration = Config.Bind(
                 "Notifications",
                 "Notification Duration",
-                ENotificationDurationType.Default,
+                DurationSetting.Default,
                 "Controls how long notification popups stay on screen. Default = normal, Long = 2x longer, Infinite = stays until clicked."
             );
 

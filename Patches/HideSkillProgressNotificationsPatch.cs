@@ -1,6 +1,10 @@
 using EFT;
 using HarmonyLib;
+#if SPT50
+using SPTushonka.Reflection.Patching;
+#else
 using SPT.Reflection.Patching;
+#endif
 using System.Reflection;
 
 namespace NotificationFilter

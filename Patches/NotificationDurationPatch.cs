@@ -1,7 +1,11 @@
 using EFT.Communications;
 using EFT.UI;
 using HarmonyLib;
+#if SPT50
+using SPTushonka.Reflection.Patching;
+#else
 using SPT.Reflection.Patching;
+#endif
 using System.Reflection;
 
 namespace NotificationFilter
@@ -16,7 +20,7 @@ namespace NotificationFilter
         [PatchPrefix]
         static void Prefix(Notification notification)
         {
-            var desired = Plugin.NotificationDuration.Value;
+            var desired = (ENotificationDurationType)(int)Plugin.NotificationDuration.Value;
             if (notification.Duration == ENotificationDurationType.Infinite)
                 return;
 
